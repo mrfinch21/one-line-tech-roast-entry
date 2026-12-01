@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One-Line Tech Roast — a single jab at AI that sets up an apology and
 // snaps it somewhere nobody asked for: the same wrong answer, nicer font.
@@ -13,3 +13,9 @@ if (line.length < 1 || line.length > 160 || line.trim().length === 0) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line, "utf8");
+
+// Read the file back and refuse to finish unless it round-trips exactly:
+// a silently wrong artifact would fail the gate and waste the entry.
+if (readFileSync("/output/entry.txt", "utf8") !== line) {
+  throw new Error("entry.txt did not round-trip");
+}
